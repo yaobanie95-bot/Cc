@@ -1,0 +1,49 @@
+name: Build Global Leader Simulator 2026
+
+# Le build se lance à chaque fois que tu fais un "push" sur ta branche principale
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch: # Te permet de lancer le build manuellement depuis l'interface GitHub
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Récupération du code
+        uses: actions/checkout@v4
+
+      - name: 🐍 Configuration de Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: 🛠️ Installation des dépendances système
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential git ffmpeg libsdl2-dev libsdl2-image-dev \
+            libsdl2-mixer-dev libsdl2-ttf-dev libportmidi-dev \
+            libswscale-dev libavformat-dev libavcodec-dev zlib1g-dev \
+            libgstreamer1.0-dev gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+            libsqlite3-dev sqlite3 bzip2 libbz2-dev libffi-dev libssl-dev liblzma-dev
+
+      - name: 🚀 Installation de Buildozer et Cython
+        run: |
+          pip install --upgrade pip
+          pip install buildozer cython==0.29.33 virtualenv
+
+      - name: 🏗️ Compilation de l'APK (Android Debug)
+        run: |
+          # Cette commande accepte les licences Android et lance le build
+          yes | buildozer android debug
+        env:
+          BUILDOZER_ALLOW_ORG_NAME_AS_ROOT: 1
+
+      - name: 📦 Archivage de l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Global-Leader-Sim-2026-APK
+          path: bin/*.apk
+          
